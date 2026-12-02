@@ -42,6 +42,7 @@ T = {
                follow="Follow us", foot="Independent mobile game studio · Istanbul",
                press_h="Press kit", press_p="Logos, game icons and store art for articles and videos. You may use them to write about ErAI Studio and our games.",
                studio_h="About ErAI Studio", logos="Studio logo", game_art="Game art", download="Download",
+               privacy_n="Privacy",
                analytics="Visits are counted anonymously with Cloudflare Web Analytics; no cookies are used.", nf_h="Page not found", nf_p="The page you are looking for does not exist.", lang="en", hreflang="en"),
     "tr": dict(home="/tr/", game="/tr/oyunlar/{}/", press="/tr/basin/", games="Oyunlar", press_n="Basın", contact="İletişim",
                other="EN", kicker='<span lang="en">ErAI Studio</span> · İstanbul',
@@ -54,6 +55,7 @@ T = {
                follow="Bizi takip edin", foot="Bağımsız mobil oyun stüdyosu · İstanbul",
                press_h="Basın kiti", press_p="Yazı ve videolar için logolar, oyun simgeleri ve mağaza görselleri. ErAI Studio ve oyunlarımız hakkında yazarken kullanabilirsiniz.",
                studio_h="ErAI Studio hakkında", logos="Stüdyo logosu", game_art="Oyun görselleri", download="İndir",
+               privacy_n="Gizlilik (EN)",
                analytics="Ziyaretler Cloudflare Web Analytics ile anonim olarak sayılır; çerez kullanılmaz.", nf_h="Sayfa bulunamadı", nf_p="Aradığınız sayfa yok.", lang="tr", hreflang="tr"),
 }
 
@@ -97,7 +99,7 @@ def page(l, path, alt_path, ttl, description, body, ld=None, img="/img/brand/ico
 <main>{body}</main>
 <footer class="foot"><div><strong>ErAI Studio</strong> · {t['foot']}</div>
 <div class="soc">{' '.join(f'<a href="{u}" rel="me noopener">{n}</a>' for n, u in SOCIAL)}</div>
-<div><a href="mailto:{EMAIL}">{EMAIL}</a> · © 2026 ErAI Studio</div><div class="note">{t['analytics']}</div></footer>
+<div><a href="mailto:{EMAIL}">{EMAIL}</a> · <a href="/privacy/">{t['privacy_n']}</a> · © 2026 ErAI Studio</div><div class="note">{t['analytics']}</div></footer>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{CF_BEACON}"}}'></script></body></html>"""
 
 
@@ -186,6 +188,18 @@ for l in ("en", "tr"):
     write(t["press"], page(l, t["press"], T[o]["press"], f"{t['press_h']} · ErAI Studio", t["press_p"], body))
     urls.append((t["press"], T[o]["press"]))
 
+# stüdyo geneli gizlilik sayfası (yalnız EN): Google OAuth "Publish app" için ana sayfayla aynı alan adında olmalı
+pv = "".join(f'<li><a href="{g["privacy"]}">{e(g["name"])}</a></li>' for g in GAMES)
+body = f"""<section class="intro"><div class="kicker" lang="en">ErAI Studio</div><h1>Privacy</h1>
+<p class="lede">This page covers the ErAI Studio website and the studio's own tools. Each game has its own privacy policy.</p></section>
+<section class="press"><h2>Game privacy policies</h2><ul>{pv}</ul>
+<h2>This website</h2><p>{T['en']['analytics']} The website has no accounts, forms or advertising.</p>
+<h2>Studio analytics tool</h2><p>ErAI Studio's internal analytics tool uses Google OAuth to read YouTube statistics of the studio's own channel only (read-only). It does not access, store or share any other user's data.</p>
+<h2>Contact</h2><p>ErAI Studio, Istanbul, Türkiye · <a href="mailto:{EMAIL}">{EMAIL}</a></p></section>"""
+write("/privacy/", page("en", "/privacy/", None, "Privacy · ErAI Studio",
+                        "Privacy information for the ErAI Studio website, studio tools and games.", body))
+urls_extra = ["/privacy/"]
+
 nf = page("en", "/404.html", None, "404 · ErAI Studio", T["en"]["nf_p"],
           f"""<section class="intro"><h1>{T['en']['nf_h']}</h1><p class="lede">{T['en']['nf_p']} <a href="/">ErAI Studio →</a></p>
 <p lang="tr">{T['tr']['nf_p']} <a href="/tr/">Türkçe ana sayfa →</a></p></section>""")
@@ -197,6 +211,8 @@ for p, a in urls:
     la, lb = ("en", "tr") if not p.startswith("/tr/") else ("tr", "en")
     sm.append(f'<url><loc>{SITE}{p}</loc><xhtml:link rel="alternate" hreflang="{la}" href="{SITE}{p}"/>'
               f'<xhtml:link rel="alternate" hreflang="{lb}" href="{SITE}{a}"/></url>')
+for p in urls_extra:
+    sm.append(f"<url><loc>{SITE}{p}</loc></url>")
 sm.append("</urlset>")
 (R / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
 (R / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")

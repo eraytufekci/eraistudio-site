@@ -6,7 +6,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 def get(u, p):
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(urllib.request.urlopen(urllib.request.Request(u, headers=UA)).read())
-SLUG = {"idletok": "idle-tok", "idledropshippingtycoon": "idle-dropshipping-tycoon", "tekirexpress": "tekir-express", "pearltopower": "pearl-to-power"}
+SLUG = {"gasstationrivals": "gas-station-rivals", "idletok": "idle-tok", "idledropshippingtycoon": "idle-dropshipping-tycoon", "tekirexpress": "tekir-express", "pearltopower": "pearl-to-power"}
 for k, v in d.items():
     app, lang = k.split("/")
     for i, u in enumerate(v["shots"][:4], 1):

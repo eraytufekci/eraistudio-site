@@ -16,6 +16,9 @@ SOCIAL = [
 ]
 
 GAMES = [
+    dict(slug="gas-station-rivals", key="gasstationrivals", name="Gas Station Rivals: Car Wash", pkg="com.eraistudio.gasstationrivals",
+         genre={"en": "Business simulation · Tycoon", "tr": "İşletme simülasyonu · Tycoon"}, schema_genre=["Simulation", "Tycoon"],
+         privacy="https://sites.google.com/view/gas-station-rivals-privacy"),
     dict(slug="tekir-express", key="tekirexpress", name="Tekir Express", pkg="com.eraistudio.tekirexpress",
          genre={"en": "Family board game · Dice", "tr": "Aile masa oyunu · Zar"}, schema_genre=["Board game", "Family"],
          privacy="https://sites.google.com/view/tekirexpressgizlilik"),

@@ -207,11 +207,13 @@ if BILGE_HOME:
     chat = (R / "tools/bilge_chat.html").read_text(encoding="utf-8")
     strip = "".join(f'<a class="bzg" href="{t["game"].format(g["slug"])}"><img src="/img/{g["slug"]}/icon.webp" width="56" height="56" alt="" loading="lazy">'
                     f'<span>{e(title(g, "tr"))}</span></a>' for g in GAMES)
-    body = (f'<p class="crumb"><a href="{t["list"]}">{t["ours"]} →</a></p>' + chat +
+    body = (chat +
             f"""<style>.bzgs{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 0}}
 .bzg{{display:flex;gap:10px;align-items:center;text-decoration:none;font:600 .86rem/1.3 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}}
 .bzg img{{width:44px;height:44px;border-radius:10px;flex:none}}.bzo{{max-width:780px;margin:0 auto;padding:10px 0 50px;border-top:1px solid var(--line)}}
-.bzo h2{{font-size:1.5rem;font-weight:600;margin:16px 0 6px}}.bzo p{{color:var(--muted);margin:0 0 6px}}</style>
+.bzo h2{{font-size:1.5rem;font-weight:600;margin:16px 0 6px}}.bzo p{{color:var(--muted);margin:0 0 6px}}
+.bzg:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
+@media (max-width:760px){{.bzgs{{grid-template-columns:1fr 1fr}}.bzgs .bzg:last-child:nth-child(odd){{grid-column:1/-1}}}}</style>
 <section class="bzo"><h2>{t['ours']}</h2><p>{t['intro']}</p><div class="bzgs">{strip}</div>
 <p class="links" style="margin-top:14px"><a href="{t['list']}">{t['ours']} →</a> <a href="{t['list']}#contact">{t['contact']}</a></p></section>""")
     ttl = "ErAI Bilge Deneme · Türkçe yapay zekâ sohbeti"

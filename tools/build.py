@@ -103,7 +103,7 @@ def page(l, path, alt_path, ttl, description, body, ld=None, img="/img/brand/ico
 <link rel="canonical" href="{SITE}{canonical}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="ErAI Studio"><meta property="og:title" content="{e(ttl)}">
 <meta property="og:description" content="{e(description)}"><meta property="og:url" content="{SITE}{canonical}"><meta property="og:image" content="{SITE}{img}">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf8f3">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14131a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css"><style>{CSS}</style>{lds}</head>
 <body><header class="top"><a class="logo" href="{t['home']}" lang="en">ErAI Studio</a>
@@ -206,20 +206,20 @@ if BILGE_HOME:
     t = T["tr"]
     chat = (R / "tools/bilge_chat.html").read_text(encoding="utf-8")
     strip = "".join(f'<a class="bzg" href="{t["game"].format(g["slug"])}"><img src="/img/{g["slug"]}/icon.webp" width="56" height="56" alt="" loading="lazy">'
-                    f'<span>{e(title(g, "tr"))}</span></a>' for g in GAMES)
+                    f'<span>{e(title(g, "tr"))}<small>{e(g["genre"]["tr"])}</small></span></a>' for g in GAMES)
     body = (chat +
             f"""<style>.bzgs{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 0}}
 .bzg{{display:flex;gap:10px;align-items:center;text-decoration:none;font:600 .86rem/1.3 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}}
-.bzg img{{width:44px;height:44px;border-radius:10px;flex:none}}.bzo{{max-width:780px;margin:0 auto;padding:10px 0 50px;border-top:1px solid var(--line)}}
+.bzg small{{display:block;font-weight:400;font-size:.76rem;color:var(--muted);margin-top:2px}}.bzg img{{width:44px;height:44px;border-radius:10px;flex:none}}.bzo{{max-width:780px;margin:0 auto;padding:10px 0 50px;border-top:1px solid var(--line)}}
 .bzo h2{{font-size:1.5rem;font-weight:600;margin:16px 0 6px}}.bzo p{{color:var(--muted);margin:0 0 6px}}
 .bzg:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
 @media (max-width:760px){{.bzgs{{grid-template-columns:1fr 1fr}}.bzgs .bzg:last-child:nth-child(odd){{grid-column:1/-1}}}}</style>
-<section class="bzo"><h2>{t['ours']}</h2><p>{t['intro']}</p><div class="bzgs">{strip}</div>
+<section class="bzo" id="oyunlar"><h2>{t['ours']}</h2><p>{t['intro']}</p><div class="bzgs">{strip}</div>
 <p class="links" style="margin-top:14px"><a href="{t['list']}">{t['ours']} →</a> <a href="{t['list']}#contact">{t['contact']}</a></p></section>""")
     ttl = "ErAI Bilge Deneme · Türkçe yapay zekâ sohbeti"
     dsc = "Bilge ile geliştirilmiş Türkçe yapay zekâ deneme sohbeti. Resmî TÜBİTAK hizmeti değildir; ErAI Studio'nun deneme sayfasıdır."
     for hp in ("/tr/", "/"):
-        write(hp, page("tr", hp, None, ttl, dsc, body, [org_ld], canonical="/tr/", switch_href=T["en"]["list"]))
+        write(hp, page("tr", hp, None, ttl, dsc, body, [org_ld], img="/img/brand/bilge-og.png", canonical="/tr/", switch_href=T["en"]["list"]))
     urls_extra.append("/tr/")
 
 # stüdyo geneli gizlilik sayfası (yalnız EN): Google OAuth "Publish app" için ana sayfayla aynı alan adında olmalı

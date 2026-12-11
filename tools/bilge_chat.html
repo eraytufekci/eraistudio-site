@@ -1,179 +1,236 @@
 <style>
-.bz{--bz-border:#8e8a80;max-width:780px;margin:0 auto;padding:12px 0 40px;font-family:Inter,system-ui,sans-serif;color-scheme:light dark}
+.bz{--bz-border:#8e8a80;max-width:780px;margin:0 auto;padding:10px 0 40px;font-family:Inter,system-ui,sans-serif;color-scheme:light dark}
 @media (prefers-color-scheme:dark){.bz{--bz-border:#6e6b76}}
-.bz h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(1.7rem,4vw,2.3rem);font-weight:600;line-height:1.15;margin:6px 0 0}
-.bz .built{font-size:.9rem;color:var(--muted);margin:0 0 8px}
+.bz h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(1.7rem,4vw,2.3rem);font-weight:600;line-height:1.15;margin:4px 0 0}
+.bz .built{font-size:.9rem;color:var(--muted);margin:-4px 0 2px}
 .bz .built a{display:inline-flex;align-items:center;min-height:44px}
-.bz .notice{border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:.86rem;line-height:1.55;color:var(--muted)}
+.bz .notice{border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:.84rem;line-height:1.5;color:var(--muted)}
 .bz .notice p{margin:0}.bz .notice b{color:var(--ink)}
-.bz .status{margin:14px 0 0;font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bz .status{margin:10px 0 0;font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bz .dot{width:9px;height:9px;border-radius:50%;background:#aaa;display:inline-block}
 .bz .dot.on{background:#2e9e5b}.bz .dot.off{background:#c0503a}
 .bz .retry,.bz .new{font:600 .82rem Inter,system-ui,sans-serif;border:1px solid var(--bz-border);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
 .bz .new{margin-left:auto}
-.bz .log{margin:18px 0;display:flex;flex-direction:column;gap:14px;min-height:140px}
-.bz .empty{color:var(--muted);text-align:center;padding:20px 0 10px}
+.bz .log{margin:16px 0;display:flex;flex-direction:column;gap:14px;min-height:140px}
+.bz .empty{color:var(--muted);text-align:center;padding:16px 0 10px}
 .bz .empty p{margin:0 0 14px;font-size:1.05rem}
 .bz .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .bz .chip{font:.88rem Inter,system-ui,sans-serif;border:1px solid var(--bz-border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
 .bz .chip:hover:not(:disabled){border-color:var(--accent)}
-.bz .msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.97rem;scroll-margin-bottom:110px}
+.bz .closed{display:none;border:1px dashed var(--bz-border);border-radius:14px;padding:14px 16px;margin:0 auto;max-width:520px;color:var(--muted);font-size:.92rem;line-height:1.55}
+.bz .closed b{color:var(--ink)}.bz .closed p{margin:0 0 10px}
+.bz .closed .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.bz.off .empty .chips,.bz.off .empty>p{display:none}.bz.off .closed{display:block}
+.bz .msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.97rem;scroll-margin-bottom:120px}
 .bz .msg.user{align-self:flex-end;background:var(--btn);color:var(--btn-ink);border-bottom-right-radius:6px}
 .bz .msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-.bz .msg.bot.typing::after{content:"▍";animation:bzb 1s steps(1) infinite;margin-left:1px}
+.bz .msg.bot::before{content:"ErAI Deneme · Bilge-9B-base";display:block;font:600 .7rem/1.4 Inter,system-ui,sans-serif;color:var(--muted);margin-bottom:2px;white-space:normal}
+.bz .msg.bot.typing .txt::after{content:"▍";animation:bzb 1s steps(1) infinite;margin-left:1px}
+.bz .msg.bot .wait{color:var(--muted);font-size:.88rem}
 .bz .msg.err{align-self:center;background:transparent;border:1px dashed var(--bz-border);color:var(--muted);font-size:.86rem}
-.bz .copy{align-self:flex-start;margin:-8px 0 0 10px;min-height:32px;font:600 .76rem Inter,system-ui,sans-serif;color:var(--muted);background:transparent;border:0;padding:4px 2px;cursor:pointer;white-space:normal}
-.bz .copy:hover{color:var(--ink)}
+.bz .acts{align-self:flex-start;display:flex;gap:4px;margin:-8px 0 0 6px;scroll-margin-bottom:120px}
+.bz .acts button{font:600 .76rem Inter,system-ui,sans-serif;color:var(--muted);background:transparent;border:0;padding:4px 8px;min-height:32px;cursor:pointer;border-radius:8px}
+.bz .acts button:hover{color:var(--ink)}
 @keyframes bzb{50%{opacity:0}}
-.bz .dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bz .dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 16px -14px rgba(0,0,0,.35)}
 .bz form{display:flex;gap:8px;align-items:flex-end}
 .bz textarea{flex:1;resize:none;font:1rem/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--bz-border);border-radius:22px;padding:11px 16px;max-height:160px;min-height:46px}
 .bz textarea::placeholder{color:var(--muted);opacity:1}
-.bz .send{background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;min-width:46px;height:46px;font:600 .95rem Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer}
-.bz .send.stop{background:transparent;color:var(--ink);border:1px solid var(--bz-border)}
-.bz button:disabled,.bz textarea:disabled{opacity:.45;cursor:not-allowed}
+.bz .send{background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);border-radius:999px;min-width:46px;height:46px;font:600 .95rem Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.bz .send:disabled{background:transparent;color:var(--muted);border-color:var(--bz-border);opacity:1;cursor:not-allowed}
+.bz .send.stop{background:transparent;color:var(--ink);border-color:var(--bz-border)}
+.bz button:disabled:not(.send),.bz textarea:disabled{opacity:.45;cursor:not-allowed}
 .bz textarea:focus{outline:none}
 .bz textarea:focus-visible,.bz button:focus-visible,.bz a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bz .small{font-size:.78rem;color:var(--muted);margin:6px 0 0;display:flex;gap:8px;justify-content:space-between}
 .bz .small b{color:var(--ink);font-weight:600}
-.bz .count{flex:none}
+.bz .count{flex:none}.bz .count.hi{color:var(--accent);font-weight:600}
 .bz .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:760px){.bz .msg{max-width:94%}.bz .new,.bz .retry,.bz .chip{min-height:44px}}
-@media (prefers-reduced-motion:reduce){.bz .msg.bot.typing::after{animation:none}}
+@media (max-width:760px){.bz .msg{max-width:94%}.bz .new,.bz .retry,.bz .chip,.bz .acts button{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.bz .msg.bot.typing .txt::after{animation:none}}
 </style>
-<section class="bz" aria-labelledby="bz-h">
-<div class="kicker">Deneme · Türkçe yapay zekâ</div>
+<section class="bz" id="bz" aria-labelledby="bz-h">
 <h1 id="bz-h">ErAI Bilge Deneme</h1>
 <p class="built"><a href="https://bilge.gov.tr/license" rel="noopener">Bilge ile geliştirilmiştir</a></p>
 <div class="notice" role="note">
-<p><b>Resmî TÜBİTAK hizmeti değildir;</b> ErAI Studio'nun denemesidir, TÜBİTAK BİLGEM'in açık Bilge-9B-base modelini kullanır.</p>
+<p><b>Resmî TÜBİTAK hizmeti değildir;</b> bağımsız mobil oyun stüdyosu ErAI Studio'nun denemesidir, TÜBİTAK BİLGEM'in açık Bilge-9B-base modelini kullanır.</p>
 <p><b>Yapay zekâ ile konuşuyorsunuz.</b> Temel model sohbet için eğitilmemiştir; cevaplar hatalı ya da tuhaf olabilir.</p>
 </div>
 <div class="status"><span class="dot" id="bz-dot" aria-hidden="true"></span><span id="bz-st" aria-live="polite">Deneme durumu kontrol ediliyor…</span>
 <button class="retry" id="bz-retry" type="button" hidden>Tekrar dene</button>
 <button class="new" id="bz-new" type="button" disabled>Yeni sohbet</button></div>
 <div class="log" id="bz-log" role="log" aria-live="off">
-<div class="empty" id="bz-empty"><p>Bilge'ye bir şey sorun.</p><div class="chips">
-<button class="chip" type="button" disabled>İstanbul hangi yıl fethedildi?</button>
-<button class="chip" type="button" disabled>Çay nasıl demlenir?</button>
-<button class="chip" type="button" disabled>Kısa bir kış şiiri yazar mısın?</button>
-</div></div></div>
+<div class="empty" id="bz-empty"><p>Bilge'ye bir şey yazın; o da devam etsin.</p><div class="chips">
+<button class="chip" type="button" disabled>İstanbul vapurunda bir kedi</button>
+<button class="chip" type="button" disabled>Kısa bir kış dörtlüğü yaz</button>
+<button class="chip" type="button" disabled>Çay ince belli bardakta neden daha güzel?</button>
+</div>
+<div class="closed"><p><b>Deneme şu an kapalı.</b> Model zaman zaman kapatılıyor; birazdan yeniden açılabilir.</p>
+<div class="row"><button class="retry" type="button" data-retry>Durumu kontrol et</button><a href="#oyunlar">Beklerken oyunlarımıza göz atın ↓</a></div></div>
+</div></div>
 <p class="sr" id="bz-ann" aria-live="polite"></p>
 <div class="dock">
 <form id="bz-form" autocomplete="off"><label for="bz-in" class="sr">Bilge'ye mesajınız</label>
-<textarea id="bz-in" rows="1" maxlength="600" placeholder="Bilge'ye sorun" enterkeyhint="send" disabled></textarea>
+<textarea id="bz-in" rows="1" maxlength="600" placeholder="Bilge'ye yazın" enterkeyhint="send"></textarea>
 <button class="send" id="bz-send" type="submit" disabled>Gönder</button></form>
 <p class="small"><span><b>Kişisel bilgi girmeyin;</b> mesajlar kaydedilmez. Deneme zaman zaman kapalı olabilir.</span><span class="count" id="bz-count" hidden></span></p>
 </div>
 </section>
 <script>
 (function(){
-  var DEF = "https://bilge-api.eraistudio.com";
-  var q = new URLSearchParams(location.search).get("api");
-  var API = (q && /^https?:\/\/[^\s"'<>]+$/.test(q)) ? q.replace(/\/+$/, "") : DEF;
+  var DEF = "https://bilge-api.eraistudio.com", API = DEF;
+  var localHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var q = localHost ? new URLSearchParams(location.search).get("api") : null;
+  if (q && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(q)) API = q.replace(/\/+$/, "");
   var $ = function(id){ return document.getElementById(id); };
-  var log = $("bz-log"), input = $("bz-in"), send = $("bz-send"), st = $("bz-st"), dot = $("bz-dot"), retry = $("bz-retry");
-  var newBtn = $("bz-new"), ann = $("bz-ann"), count = $("bz-count"), EMPTY = log.innerHTML;
-  var history = [], busy = false, online = false, ctrl = null;
+  var root = $("bz"), log = $("bz-log"), input = $("bz-in"), send = $("bz-send"), st = $("bz-st"), dot = $("bz-dot"), retry = $("bz-retry");
+  var newBtn = $("bz-new"), ann = $("bz-ann"), count = $("bz-count"), dock = root.querySelector(".dock"), EMPTY = log.innerHTML;
+  var history = [], busy = false, online = false, checking = true, ctrl = null, coolUntil = 0, coolTimer = null;
   var touch = matchMedia("(pointer: coarse)").matches;
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function chips(){ return log.querySelectorAll(".chip"); }
+  function cooling(){ return Date.now() < coolUntil; }
   function refresh(){
-    input.disabled = !online;
     if (busy) { send.disabled = false; send.textContent = "Durdur"; send.classList.add("stop"); }
-    else { send.textContent = "Gönder"; send.classList.remove("stop"); send.disabled = !online || !input.value.trim(); }
-    chips().forEach(function(c){ c.disabled = !online || busy; });
+    else {
+      send.classList.remove("stop");
+      var left = Math.ceil((coolUntil - Date.now()) / 1000);
+      send.textContent = left > 0 ? left + " sn" : "Gönder";
+      send.disabled = !online || left > 0 || !input.value.trim();
+    }
+    log.querySelectorAll(".chip").forEach(function(c){ c.disabled = !online || busy || cooling(); });
     newBtn.disabled = !history.length && !log.querySelector(".msg");
+    root.classList.toggle("off", !online && !checking);
   }
   function setOnline(on, text){
-    online = on; dot.className = "dot " + (on ? "on" : "off"); st.textContent = text; retry.hidden = on; refresh();
+    checking = false; online = on; dot.className = "dot " + (on ? "on" : "off"); st.textContent = text; retry.hidden = on || !!$("bz-empty"); refresh();
   }
   function check(){
-    st.textContent = "Deneme durumu kontrol ediliyor…"; dot.className = "dot"; retry.hidden = true;
-    var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 5000);
+    checking = true; st.textContent = "Deneme durumu kontrol ediliyor…"; dot.className = "dot"; retry.hidden = true; refresh();
+    var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000);
     fetch(API + "/health", {signal: c.signal, cache: "no-store"}).then(function(r){ return r.json().then(function(j){ return r.ok && j.ok; }); })
-      .then(function(ok){ clearTimeout(t); ok ? setOnline(true, "Deneme açık") : setOnline(false, "Deneme şu an kapalı. Biraz sonra tekrar deneyin."); })
-      .catch(function(){ clearTimeout(t); setOnline(false, "Deneme şu an kapalı. Biraz sonra tekrar deneyin."); });
+      .then(function(ok){ clearTimeout(t); ok ? setOnline(true, "Deneme açık") : setOnline(false, "Deneme şu an kapalı."); })
+      .catch(function(){ clearTimeout(t); setOnline(false, "Deneme şu an kapalı."); });
   }
-  function nearBottom(){ return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160; }
+  function cool(sec){
+    coolUntil = Date.now() + sec * 1000; clearInterval(coolTimer);
+    coolTimer = setInterval(function(){ if (!cooling()) clearInterval(coolTimer); refresh(); }, 1000); refresh();
+  }
+  // Sohbet yazma çubuğunun hemen üstündeyse akışı izle (sayfa altında oyunlar ve alt bilgi var).
+  function nearBottom(){ return log.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top + 140; }
   function follow(el){ el.scrollIntoView({block: "end", behavior: calm ? "auto" : "smooth"}); }
+  function clearEmpty(){ var e = $("bz-empty"); if (e) e.remove(); }
   function bubble(cls, text){
-    var e = $("bz-empty"); if (e) e.remove();
+    clearEmpty();
     var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text || ""; log.appendChild(d);
     follow(d); return d;
   }
-  function addCopy(bot, text){
-    var b = document.createElement("button"); b.type = "button"; b.className = "copy"; b.textContent = "Kopyala";
-    b.addEventListener("click", function(){
-      if (!navigator.clipboard) return;
-      navigator.clipboard.writeText(text).then(function(){ b.textContent = "Kopyalandı"; setTimeout(function(){ b.textContent = "Kopyala"; }, 2000); });
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(function(){ return legacyCopy(text); });
+    return legacyCopy(text);
+  }
+  function legacyCopy(text){
+    return new Promise(function(ok, no){
+      var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); var done = false; try { done = document.execCommand("copy"); } catch (e) {} t.remove(); done ? ok() : no();
     });
-    bot.after(b);
+  }
+  function addActions(bot, question, answer){
+    var box = document.createElement("div"); box.className = "acts";
+    var cp = document.createElement("button"); cp.type = "button"; cp.textContent = "Kopyala";
+    cp.addEventListener("click", function(){
+      copyText(answer).then(function(){ cp.textContent = "Kopyalandı"; }, function(){ cp.textContent = "Kopyalanamadı"; });
+      setTimeout(function(){ cp.textContent = "Kopyala"; }, 2000);
+    });
+    box.appendChild(cp);
+    if (navigator.share) {
+      var sh = document.createElement("button"); sh.type = "button"; sh.textContent = "Paylaş";
+      sh.addEventListener("click", function(){
+        navigator.share({title: "ErAI Bilge Deneme", text: "Ben: " + question + "\nBilge: " + answer, url: "https://eraistudio.com/tr/"}).catch(function(){});
+      });
+      box.appendChild(sh);
+    }
+    bot.after(box); return box;
   }
   function reset(){
     if (ctrl) ctrl.abort(); history = []; log.innerHTML = EMPTY; refresh();
     if (!touch && online) input.focus();
   }
-  function fail(bot, msg){ bot.classList.remove("typing"); if (!bot.textContent) bot.remove(); bubble("err", msg); ann.textContent = msg; }
+  function fail(bot, msg, text){
+    bot.remove(); bubble("err", msg); ann.textContent = msg;
+    if (text && !input.value) { var u = log.querySelectorAll(".msg.user"); if (u.length) u[u.length - 1].remove(); input.value = text; input.dispatchEvent(new Event("input")); }
+  }
 
   async function ask(text){
-    if (busy || !online) return;
-    text = text.trim(); if (!text) return;
+    if (busy || !online || cooling()) return false;
+    text = text.trim(); if (!text) return false;
     busy = true;
     bubble("user", text); history.push({role: "user", content: text});
-    var bot = bubble("bot typing", ""), answer = "";
+    var bot = bubble("bot typing", ""), txt = document.createElement("span"), answer = "";
+    txt.className = "txt"; bot.appendChild(txt);
+    var waitT = setTimeout(function(){ if (!answer) { var w = document.createElement("span"); w.className = "wait"; w.textContent = "Yanıt hazırlanıyor…"; bot.insertBefore(w, txt); } }, 1800);
     ctrl = new AbortController(); refresh();
+    var show = function(){ var w = bot.querySelector(".wait"); if (w) w.remove(); txt.textContent = answer.replace(/^\s+/, ""); };
     try {
       var r = await fetch(API + "/chat", {method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({messages: history.slice(-7)}), signal: ctrl.signal});
-      if (r.status === 429) { history.pop(); fail(bot, "Çok hızlı yazdınız. Lütfen bir dakika bekleyip tekrar deneyin."); return; }
-      if (r.status === 503) { history.pop(); fail(bot, "Şu an çok yoğun. Biraz sonra tekrar deneyin."); return; }
+      if (r.status === 429) { history.pop(); fail(bot, "Dakikada en fazla 6 mesaj gönderilebilir. Bir dakika sonra tekrar deneyin.", text); cool(60); return; }
+      if (r.status === 503) { history.pop(); fail(bot, "Şu an çok yoğun. Biraz sonra tekrar deneyin.", text); cool(10); return; }
       if (!r.ok || !r.body) throw new Error("http");
       var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", done = false;
-      while (!done) {
-        var x = await rd.read(); if (x.done) break;
-        buf += dec.decode(x.value, {stream: true});
-        var parts = buf.split("\n\n"); buf = parts.pop();
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i]; if (p.indexOf("data: ") !== 0) continue;
-          var d = p.slice(6); if (d === "[DONE]") { done = true; break; }
-          var j = JSON.parse(d); if (j.error) throw new Error(j.error);
-          var stick = nearBottom();
-          answer += j.t; bot.textContent = answer.replace(/^\s+/, "");
-          if (stick) follow(bot);
+      var handle = function(block){
+        var lines = block.split(/\r?\n/);
+        for (var k = 0; k < lines.length; k++) {
+          var ln = lines[k]; if (ln.indexOf("data:") !== 0) continue;
+          var d = ln.slice(5).replace(/^ /, ""); if (d === "[DONE]") { done = true; return; }
+          var j; try { j = JSON.parse(d); } catch (e) { continue; }
+          if (j.error) throw new Error(j.error);
+          if (typeof j.t === "string") { var stick = nearBottom(); answer += j.t; show(); if (stick) follow(bot); }
         }
+      };
+      while (!done) {
+        var x = await rd.read();
+        if (x.done) { buf += dec.decode(); if (buf.trim()) handle(buf); break; }
+        buf += dec.decode(x.value, {stream: true});
+        var parts = buf.split(/\r?\n\r?\n/); buf = parts.pop();
+        for (var i = 0; i < parts.length && !done; i++) handle(parts[i]);
       }
-      finish(bot, answer, false);
+      finish(bot, text, answer, false);
     } catch (e) {
-      if (e.name === "AbortError" && answer.trim()) { finish(bot, answer, true); }
+      if (e.name === "AbortError" && answer.trim()) { finish(bot, text, answer, true); }
       else {
         history.pop();
-        if (e.name !== "AbortError") { fail(bot, "Cevap alınamadı. Deneme kapanmış olabilir."); check(); }
-        else { bot.classList.remove("typing"); if (!bot.textContent) bot.remove(); }
+        if (e.name !== "AbortError") { fail(bot, "Cevap alınamadı. Deneme kapanmış olabilir.", text); check(); }
+        else bot.remove();
       }
-    } finally { busy = false; ctrl = null; refresh(); if (online && !touch) input.focus(); }
+    } finally { clearTimeout(waitT); busy = false; ctrl = null; refresh(); if (online && !touch) input.focus(); }
   }
-  function finish(bot, answer, stopped){
-    bot.classList.remove("typing");
-    answer = answer.trim();
-    if (!answer) { bot.textContent = "(Model boş cevap verdi.)"; }
-    else { if (stopped) bot.textContent = answer + " …"; addCopy(bot, answer); }
+  function finish(bot, question, answer, stopped){
+    bot.classList.remove("typing"); var w = bot.querySelector(".wait"); if (w) w.remove();
+    var txt = bot.querySelector(".txt"); answer = answer.trim();
+    if (!answer) { txt.textContent = "(Model boş cevap verdi.)"; history.pop(); ann.textContent = "Model boş cevap verdi."; return; }
+    if (stopped) txt.textContent = answer + " …";
     history.push({role: "assistant", content: answer});
-    ann.textContent = answer ? "Bilge cevap verdi." : "Model boş cevap verdi.";
+    var acts = addActions(bot, question, answer);
+    if (nearBottom()) follow(acts);
+    ann.textContent = "Bilge cevap verdi.";
   }
 
   $("bz-form").addEventListener("submit", function(ev){
     ev.preventDefault();
     if (busy) { if (ctrl) ctrl.abort(); return; }
-    var t = input.value; input.value = ""; input.style.height = ""; count.hidden = true; ask(t);
+    var t = input.value; if (!t.trim() || !online || cooling()) return;
+    input.value = ""; input.style.height = ""; count.hidden = true; ask(t);
   });
   input.addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); if (!busy) $("bz-form").requestSubmit(); } });
   input.addEventListener("input", function(){
     input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px";
-    var n = input.value.length; count.hidden = n < 450; count.textContent = n + "/600"; refresh();
+    var n = input.value.length; count.hidden = n < 400; count.textContent = n + "/600"; count.classList.toggle("hi", n >= 550); refresh();
   });
-  log.addEventListener("click", function(ev){ if (ev.target.classList.contains("chip") && !ev.target.disabled) ask(ev.target.textContent); });
+  log.addEventListener("click", function(ev){
+    if (ev.target.classList.contains("chip") && !ev.target.disabled) ask(ev.target.textContent);
+    if (ev.target.hasAttribute("data-retry")) check();
+  });
   newBtn.addEventListener("click", reset);
   retry.addEventListener("click", check);
   check();

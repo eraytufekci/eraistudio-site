@@ -97,12 +97,15 @@ def page(l, path, alt_path, ttl, description, body, ld=None, img="/img/brand/ico
         f'<link rel="alternate" hreflang="x-default" href="{SITE}{path if l == "en" else alt_path}">')
     switch = f'<a class="lang" href="{switch_href or alt_path or T[o]["home"]}" hreflang="{o}" lang="{o}">{t["other"]}</a>'
     canonical = canonical or path
+    og_dims = ('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                '<meta property="og:image:alt" content="ErAI Bilge Deneme: Bilge ile geliştirilmiş Türkçe yapay zekâ deneme sohbeti. Resmî TÜBİTAK hizmeti değildir.">'
+                if img.endswith("bilge-og.png") else "")
     return f"""<!doctype html>
 <html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(ttl)}</title><meta name="description" content="{e(description)}">
 <link rel="canonical" href="{SITE}{canonical}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="ErAI Studio"><meta property="og:title" content="{e(ttl)}">
-<meta property="og:description" content="{e(description)}"><meta property="og:url" content="{SITE}{canonical}"><meta property="og:image" content="{SITE}{img}">
+<meta property="og:description" content="{e(description)}"><meta property="og:url" content="{SITE}{canonical}"><meta property="og:image" content="{SITE}{img}">{og_dims}
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14131a" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css"><style>{CSS}</style>{lds}</head>
@@ -212,9 +215,9 @@ if BILGE_HOME:
 .bzg{{display:flex;gap:10px;align-items:center;text-decoration:none;font:600 .86rem/1.3 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}}
 .bzg small{{display:block;font-weight:400;font-size:.76rem;color:var(--muted);margin-top:2px}}.bzg img{{width:44px;height:44px;border-radius:10px;flex:none}}.bzo{{max-width:780px;margin:0 auto;padding:10px 0 50px;border-top:1px solid var(--line)}}
 .bzo h2{{font-size:1.5rem;font-weight:600;margin:16px 0 6px}}.bzo p{{color:var(--muted);margin:0 0 6px}}
-.bzg:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}
+.bzg:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}.bzg:hover{{border-color:var(--accent)}}
 @media (max-width:760px){{.bzgs{{grid-template-columns:1fr 1fr}}.bzgs .bzg:last-child:nth-child(odd){{grid-column:1/-1}}}}</style>
-<section class="bzo" id="oyunlar"><h2>{t['ours']}</h2><p>{t['intro']}</p><div class="bzgs">{strip}</div>
+<section class="bzo" id="oyunlar"><div class="kicker" lang="en">ErAI Studio · İstanbul</div><h2>{t['ours']}</h2><p>{t['intro']}</p><div class="bzgs">{strip}</div>
 <p class="links" style="margin-top:14px"><a href="{t['list']}">{t['ours']} →</a> <a href="{t['list']}#contact">{t['contact']}</a></p></section>""")
     ttl = "ErAI Bilge Deneme · Türkçe yapay zekâ sohbeti"
     dsc = "Bilge ile geliştirilmiş Türkçe yapay zekâ deneme sohbeti. Resmî TÜBİTAK hizmeti değildir; ErAI Studio'nun deneme sayfasıdır."

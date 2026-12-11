@@ -1,0 +1,129 @@
+<style>
+.bz{max-width:780px;margin:0 auto;padding:22px 0 40px;font-family:Inter,system-ui,sans-serif}
+.bz h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(1.7rem,4vw,2.3rem);font-weight:600;line-height:1.15;margin:6px 0 4px}
+.bz .built{font-size:.9rem;color:var(--muted);margin:0 0 12px}
+.bz .notice{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-size:.86rem;line-height:1.55;color:var(--muted)}
+.bz .notice ul{margin:0;padding-left:18px}.bz .notice b{color:var(--ink)}
+.bz .status{margin:14px 0 0;font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bz .dot{width:9px;height:9px;border-radius:50%;background:#aaa;display:inline-block}
+.bz .dot.on{background:#2e9e5b}.bz .dot.off{background:#c0503a}
+.bz .retry{font:600 .82rem Inter,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.bz .log{margin:18px 0;display:flex;flex-direction:column;gap:14px;min-height:240px}
+.bz .empty{color:var(--muted);text-align:center;padding:30px 0 10px}
+.bz .empty p{margin:0 0 14px;font-size:1.05rem}
+.bz .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bz .chip{font:.88rem Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+.bz .chip:hover{border-color:var(--accent)}
+.bz .msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.97rem}
+.bz .msg.user{align-self:flex-end;background:var(--btn);color:var(--btn-ink);border-bottom-right-radius:6px}
+.bz .msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bz .msg.bot.typing::after{content:"▍";animation:bzb 1s steps(1) infinite;margin-left:1px}
+.bz .msg.err{align-self:center;background:transparent;border:1px dashed var(--line);color:var(--muted);font-size:.86rem}
+@keyframes bzb{50%{opacity:0}}
+.bz form{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line)}
+.bz textarea{flex:1;resize:none;font:1rem/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:11px 16px;max-height:160px;min-height:46px}
+.bz textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.bz .send{background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;min-width:46px;height:46px;font:600 .95rem Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.bz .send:disabled,.bz textarea:disabled{opacity:.45;cursor:not-allowed}
+.bz .new{font:600 .82rem Inter,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;margin-left:auto}
+.bz .small{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+@media (max-width:760px){.bz .msg{max-width:94%}.bz .new,.bz .retry{min-height:40px}}
+</style>
+<section class="bz" aria-labelledby="bz-h">
+<div class="kicker">Deneme · Türkçe yapay zekâ</div>
+<h1 id="bz-h">ErAI Bilge Deneme</h1>
+<p class="built"><a href="https://bilge.gov.tr/license" rel="noopener">Bilge ile geliştirilmiştir</a></p>
+<div class="notice" role="note"><ul>
+<li><b>Resmî TÜBİTAK hizmeti değildir.</b> Bu sayfa ErAI Studio'nun deneme sayfasıdır; TÜBİTAK BİLGEM'in açık ağırlıklı Bilge-9B-base modelini kullanır.</li>
+<li><b>Yapay zekâ ile konuşuyorsunuz.</b> Model bir temel modeldir (sohbet için eğitilmemiştir); cevaplar hatalı, eksik ya da tuhaf olabilir.</li>
+<li><b>Kişisel bilgi girmeyin.</b> Mesajlar kaydedilmez; yalnız cevap üretmek için modele gönderilir. Deneme zaman zaman kapalı olabilir.</li>
+</ul></div>
+<div class="status" aria-live="polite"><span class="dot" id="bz-dot"></span><span id="bz-st">Deneme durumu kontrol ediliyor…</span>
+<button class="retry" id="bz-retry" type="button" hidden>Tekrar dene</button>
+<button class="new" id="bz-new" type="button">Yeni sohbet</button></div>
+<div class="log" id="bz-log" aria-live="polite">
+<div class="empty" id="bz-empty"><p>Bilge'ye bir şey sorun.</p><div class="chips">
+<button class="chip" type="button">İstanbul hangi yıl fethedildi?</button>
+<button class="chip" type="button">Çay nasıl demlenir?</button>
+<button class="chip" type="button">Kısa bir kış şiiri yazar mısın?</button>
+</div></div></div>
+<form id="bz-form" autocomplete="off"><label for="bz-in" class="sr" hidden>Mesaj</label>
+<textarea id="bz-in" rows="1" maxlength="600" placeholder="Bilge'ye sorun" disabled></textarea>
+<button class="send" id="bz-send" type="submit" disabled aria-label="Gönder">Gönder</button></form>
+<p class="small">En fazla 600 karakter. Dakikada birkaç mesaj sınırı vardır.</p>
+</section>
+<script>
+(function(){
+  var DEF = "https://bilge-api.eraistudio.com";
+  var q = new URLSearchParams(location.search).get("api");
+  var API = (q && /^https?:\/\/[^\s"'<>]+$/.test(q)) ? q.replace(/\/+$/, "") : DEF;
+  var $ = function(id){ return document.getElementById(id); };
+  var log = $("bz-log"), input = $("bz-in"), send = $("bz-send"), st = $("bz-st"), dot = $("bz-dot"), retry = $("bz-retry");
+  var history = [], busy = false, online = false, ctrl = null, EMPTY = log.innerHTML;
+
+  function setOnline(on, text){
+    online = on; dot.className = "dot " + (on ? "on" : "off"); st.textContent = text;
+    retry.hidden = on; input.disabled = !on; send.disabled = !on || busy;
+  }
+  function check(){
+    st.textContent = "Deneme durumu kontrol ediliyor…"; dot.className = "dot"; retry.hidden = true;
+    var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 5000);
+    fetch(API + "/health", {signal: c.signal, cache: "no-store"}).then(function(r){ return r.json().then(function(j){ return r.ok && j.ok; }); })
+      .then(function(ok){ clearTimeout(t); ok ? setOnline(true, "Deneme açık") : setOnline(false, "Deneme şu an kapalı. Biraz sonra tekrar deneyin."); })
+      .catch(function(){ clearTimeout(t); setOnline(false, "Deneme şu an kapalı. Biraz sonra tekrar deneyin."); });
+  }
+  function bubble(cls, text){
+    var e = $("bz-empty"); if (e) e.remove();
+    var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text || ""; log.appendChild(d);
+    d.scrollIntoView({block: "end", behavior: "smooth"}); return d;
+  }
+  function reset(){
+    if (ctrl) ctrl.abort(); history = []; log.innerHTML = EMPTY; input.focus();
+  }
+  function fail(bot, msg){ bot.classList.remove("typing"); if (!bot.textContent) bot.remove(); bubble("err", msg); }
+
+  async function ask(text){
+    if (busy || !online) return;
+    text = text.trim(); if (!text) return;
+    busy = true; send.disabled = true;
+    bubble("user", text); history.push({role: "user", content: text});
+    var bot = bubble("bot typing", ""), answer = "";
+    ctrl = new AbortController();
+    try {
+      var r = await fetch(API + "/chat", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({messages: history.slice(-7)}), signal: ctrl.signal});
+      if (r.status === 429) { history.pop(); fail(bot, "Çok hızlı yazdınız. Lütfen bir dakika bekleyip tekrar deneyin."); return; }
+      if (r.status === 503) { history.pop(); fail(bot, "Şu an çok yoğun. Biraz sonra tekrar deneyin."); return; }
+      if (!r.ok || !r.body) throw new Error("http");
+      var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", done = false;
+      while (!done) {
+        var x = await rd.read(); if (x.done) break;
+        buf += dec.decode(x.value, {stream: true});
+        var parts = buf.split("\n\n"); buf = parts.pop();
+        for (var i = 0; i < parts.length; i++) {
+          var p = parts[i]; if (p.indexOf("data: ") !== 0) continue;
+          var d = p.slice(6); if (d === "[DONE]") { done = true; break; }
+          var j = JSON.parse(d); if (j.error) throw new Error(j.error);
+          answer += j.t; bot.textContent = answer.replace(/^\s+/, "");
+          bot.scrollIntoView({block: "end"});
+        }
+      }
+      bot.classList.remove("typing");
+      answer = answer.trim();
+      if (!answer) { bot.textContent = "(Model boş cevap verdi.)"; }
+      history.push({role: "assistant", content: answer});
+    } catch (e) {
+      history.pop();
+      if (e.name !== "AbortError") { fail(bot, "Cevap alınamadı. Deneme kapanmış olabilir."); check(); }
+    } finally { busy = false; ctrl = null; send.disabled = !online; if (online) input.focus(); }
+  }
+
+  $("bz-form").addEventListener("submit", function(ev){ ev.preventDefault(); var t = input.value; input.value = ""; input.style.height = ""; ask(t); });
+  input.addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); $("bz-form").requestSubmit(); } });
+  input.addEventListener("input", function(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 160) + "px"; });
+  log.addEventListener("click", function(ev){ if (ev.target.classList.contains("chip")) ask(ev.target.textContent); });
+  $("bz-new").addEventListener("click", reset);
+  retry.addEventListener("click", check);
+  check();
+})();
+</script>

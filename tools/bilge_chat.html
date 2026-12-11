@@ -8,7 +8,7 @@
 .bz .notice p{margin:0}.bz .notice b{color:var(--ink)}
 .bz .status{margin:10px 0 0;font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bz .dot{width:9px;height:9px;border-radius:50%;background:#aaa;display:inline-block}
-.bz .dot.on{background:#2e9e5b}.bz .dot.off{background:#c0503a}
+.bz .dot.on{background:#2e9e5b}.bz .dot.busy{background:#d49a2a}.bz .dot.off{background:#c0503a}
 .bz .retry,.bz .new{font:600 .82rem Inter,system-ui,sans-serif;border:1px solid var(--bz-border);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
 .bz .new{margin-left:auto}
 .bz .log{margin:16px 0;display:flex;flex-direction:column;gap:14px;min-height:140px}
@@ -85,13 +85,13 @@
   var $ = function(id){ return document.getElementById(id); };
   var root = $("bz"), log = $("bz-log"), input = $("bz-in"), send = $("bz-send"), st = $("bz-st"), dot = $("bz-dot"), retry = $("bz-retry");
   var newBtn = $("bz-new"), ann = $("bz-ann"), count = $("bz-count"), dock = root.querySelector(".dock"), EMPTY = log.innerHTML;
-  var history = [], busy = false, online = false, checking = true, ctrl = null, coolUntil = 0, coolTimer = null;
+  var history = [], busy = false, queued = false, online = false, checking = true, ctrl = null, coolUntil = 0, coolTimer = null;
   var touch = matchMedia("(pointer: coarse)").matches;
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function cooling(){ return Date.now() < coolUntil; }
   function refresh(){
-    if (busy) { send.disabled = false; send.textContent = "Durdur"; send.classList.add("stop"); }
+    if (busy) { send.disabled = false; send.textContent = queued ? "Sıradan çık" : "Durdur"; send.classList.add("stop"); }
     else {
       send.classList.remove("stop");
       var left = Math.ceil((coolUntil - Date.now()) / 1000);
@@ -105,13 +105,27 @@
   function setOnline(on, text){
     checking = false; online = on; dot.className = "dot " + (on ? "on" : "off"); st.textContent = text; retry.hidden = on || !!$("bz-empty"); refresh();
   }
-  function check(){
-    checking = true; st.textContent = "Deneme durumu kontrol ediliyor…"; dot.className = "dot"; retry.hidden = true; refresh();
+  function roundEta(s){ return s <= 5 ? "~5 sn" : s < 90 ? "~" + Math.ceil(s / 5) * 5 + " sn" : "~" + Math.round(s / 60) + " dk"; }
+  function loadText(h){
+    if (!h.queued) return "Deneme açık";
+    if (h.queued >= h.max_waiting) return "Çok yoğun: sıra dolu";
+    return "Yoğun: sırada " + h.queued + " kişi, tahmini bekleme " + roundEta(h.eta);
+  }
+  // silent: arka planda yoğunluk yenilemesi (durum yazısı "kontrol ediliyor"a dönmez)
+  function check(silent){
+    if (!silent) { checking = true; st.textContent = "Deneme durumu kontrol ediliyor…"; dot.className = "dot"; retry.hidden = true; refresh(); }
     var c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000);
-    fetch(API + "/health", {signal: c.signal, cache: "no-store"}).then(function(r){ return r.json().then(function(j){ return r.ok && j.ok; }); })
-      .then(function(ok){ clearTimeout(t); ok ? setOnline(true, "Deneme açık") : setOnline(false, "Deneme şu an kapalı."); })
+    fetch(API + "/health", {signal: c.signal}).then(function(r){ return r.json().then(function(j){ return (r.ok && j.ok) ? j : null; }); })
+      .then(function(h){
+        clearTimeout(t);
+        if (!h) return setOnline(false, "Deneme şu an kapalı.");
+        setOnline(true, loadText(h));
+        dot.className = "dot " + (h.queued ? "busy" : "on");
+      })
       .catch(function(){ clearTimeout(t); setOnline(false, "Deneme şu an kapalı."); });
   }
+  // sayfa açık ve görünürken 20 sn'de bir yoğunluğu yenile (Cloudflare önbelleğinden döner)
+  setInterval(function(){ if (!document.hidden && !busy && !checking) check(true); }, 20000);
   function cool(sec){
     coolUntil = Date.now() + sec * 1000; clearInterval(coolTimer);
     coolTimer = setInterval(function(){ if (!cooling()) clearInterval(coolTimer); refresh(); }, 1000); refresh();
@@ -168,14 +182,32 @@
     bubble("user", text); history.push({role: "user", content: text});
     var bot = bubble("bot typing", ""), txt = document.createElement("span"), answer = "";
     txt.className = "txt"; bot.appendChild(txt);
-    var waitT = setTimeout(function(){ if (!answer) { var w = document.createElement("span"); w.className = "wait"; w.textContent = "Yanıt hazırlanıyor…"; bot.insertBefore(w, txt); } }, 1800);
-    ctrl = new AbortController(); refresh();
-    var show = function(){ var w = bot.querySelector(".wait"); if (w) w.remove(); txt.textContent = answer.replace(/^\s+/, ""); };
+    var setWait = function(msg){
+      var w = bot.querySelector(".wait");
+      if (!msg) { if (w) w.remove(); return; }
+      if (!w) { w = document.createElement("span"); w.className = "wait"; bot.insertBefore(w, txt); }
+      w.textContent = msg;
+    };
+    var waitT = null, announced = false;
+    var startWaitHint = function(){ waitT = setTimeout(function(){ if (!answer) setWait("Yanıt hazırlanıyor…"); }, 1800); };
+    ctrl = new AbortController(); queued = false; refresh();
+    var show = function(){ setWait(""); txt.textContent = answer.replace(/^\s+/, ""); };
     try {
       var r = await fetch(API + "/chat", {method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({messages: history.slice(-7)}), signal: ctrl.signal});
-      if (r.status === 429) { history.pop(); fail(bot, "Dakikada en fazla 6 mesaj gönderilebilir. Bir dakika sonra tekrar deneyin.", text); cool(60); return; }
-      if (r.status === 503) { history.pop(); fail(bot, "Şu an çok yoğun. Biraz sonra tekrar deneyin.", text); cool(10); return; }
+      if (r.status === 429) {
+        var why = ""; try { why = (await r.json()).error; } catch (e) {}
+        history.pop();
+        if (why === "too_many") { fail(bot, "Önceki sorunuz hâlâ cevaplanıyor ya da sırada. O bitince tekrar deneyin.", text); cool(5); }
+        else { fail(bot, "Kısa sürede çok mesaj gönderildi (yoğunlukta dakikada 3, normalde 6). Bir dakika sonra tekrar deneyin.", text); cool(60); }
+        return;
+      }
+      if (r.status === 503) {
+        var wait = 0; try { wait = (await r.json()).retry || 0; } catch (e) {}
+        wait = wait || (10 + Math.floor(Math.random() * 16));
+        history.pop(); fail(bot, "Şu an çok yoğun, sıra dolu. " + wait + " sn sonra tekrar deneyin; beklerken aşağıdaki oyunlarımıza göz atabilirsiniz.", text); cool(wait); check(true);
+        return;
+      }
       if (!r.ok || !r.body) throw new Error("http");
       var rd = r.body.getReader(), dec = new TextDecoder(), buf = "", done = false;
       var handle = function(block){
@@ -185,6 +217,13 @@
           var d = ln.slice(5).replace(/^ /, ""); if (d === "[DONE]") { done = true; return; }
           var j; try { j = JSON.parse(d); } catch (e) { continue; }
           if (j.error) throw new Error(j.error);
+          if (j.go) { queued = false; setWait(""); refresh(); startWaitHint(); continue; }
+          if (typeof j.q === "number") {
+            queued = true; refresh();
+            setWait(j.q > 0 ? "Sıradasınız: önünüzde " + j.q + " kişi (" + roundEta(j.eta) + ")" : "Sıra size geliyor… (" + roundEta(j.eta) + ")");
+            if (!announced) { announced = true; ann.textContent = "Sıradasınız, önünüzde " + j.q + " kişi var."; check(true); }
+            continue;
+          }
           if (typeof j.t === "string") { var stick = nearBottom(); answer += j.t; show(); if (stick) follow(bot); }
         }
       };
@@ -201,9 +240,15 @@
       else {
         history.pop();
         if (e.name !== "AbortError") { fail(bot, "Cevap alınamadı. Deneme kapanmış olabilir.", text); check(); }
+        else if (queued) {  // sıradan çıktı: soru kutuya geri gelir
+          bot.remove(); var u = log.querySelectorAll(".msg.user"); if (u.length) u[u.length - 1].remove();
+          if (!input.value) { input.value = text; input.dispatchEvent(new Event("input")); }
+          if (!log.querySelector(".msg")) log.innerHTML = EMPTY;
+          ann.textContent = "Sıradan çıktınız.";
+        }
         else bot.remove();
       }
-    } finally { clearTimeout(waitT); busy = false; ctrl = null; refresh(); if (online && !touch) input.focus(); }
+    } finally { clearTimeout(waitT); busy = false; queued = false; ctrl = null; refresh(); if (online && !touch) input.focus(); }
   }
   function finish(bot, question, answer, stopped){
     bot.classList.remove("typing"); var w = bot.querySelector(".wait"); if (w) w.remove();
@@ -232,7 +277,7 @@
     if (ev.target.hasAttribute("data-retry")) check();
   });
   newBtn.addEventListener("click", reset);
-  retry.addEventListener("click", check);
+  retry.addEventListener("click", function(){ check(); });
   check();
 })();
 </script>

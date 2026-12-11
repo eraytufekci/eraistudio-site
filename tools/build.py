@@ -7,9 +7,6 @@ SITE = "https://eraistudio.com"
 EMAIL = "eraistudiogames@gmail.com"
 CF_BEACON = "5d2d8a663fc64ab697e183c93caa1a09"  # Cloudflare Web Analytics (herkese açık site anahtarı, gizli değil)
 PLAY = json.loads((R / "tools/play.json").read_text(encoding="utf-8"))
-# Geçici: ana sayfa (/ ve /tr/) ErAI Bilge Deneme sohbetidir; oyun listesi /games/ ve /tr/oyunlar/'a taşınır.
-# Geri almak için False yap ve build'i çalıştır (/games/index.html ve /tr/oyunlar/index.html elle silinir).
-BILGE_HOME = True
 SOCIAL = [
     ("YouTube", "https://www.youtube.com/@eraistudiogames"),
     ("Instagram", "https://www.instagram.com/eraistudiogames/"),
@@ -65,11 +62,6 @@ T = {
                analytics="Ziyaretler Cloudflare Web Analytics ile anonim olarak sayılır; çerez kullanılmaz.", nf_h="Sayfa bulunamadı", nf_p="Aradığınız sayfa yok.", lang="tr", hreflang="tr"),
 }
 
-# oyun listesinin adresi: BILGE_HOME açıkken ana sayfa yerine ayrı sayfa
-for _l, _p in (("en", "/games/"), ("tr", "/tr/oyunlar/")):
-    T[_l]["list"] = _p if BILGE_HOME else T[_l]["home"]
-T["tr"]["ours"] = "Oyunlarımız"
-
 e = lambda s: html.escape(s, quote=True)
 # Play Console > Edinme raporlarında sitenin getirdiği ziyaret ve yüklemeler bu etiketlerle ayrılır
 play_url = lambda g, l, c="game": f"https://play.google.com/store/apps/details?id={g['pkg']}&hl={l}&utm_source=eraistudio.com&utm_medium=website&utm_campaign={c}_{l}"
@@ -88,29 +80,25 @@ def meta_desc(s, n=158):
 CSS = (R / "tools/style.css").read_text(encoding="utf-8")
 
 
-def page(l, path, alt_path, ttl, description, body, ld=None, img="/img/brand/icon-512.png", canonical=None, switch_href=None):
+def page(l, path, alt_path, ttl, description, body, ld=None, img="/img/brand/icon-512.png"):
     t = T[l]
     o = "tr" if l == "en" else "en"
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
     alt = "" if alt_path is None else (
         f'<link rel="alternate" hreflang="{l}" href="{SITE}{path}"><link rel="alternate" hreflang="{o}" href="{SITE}{alt_path}">'
         f'<link rel="alternate" hreflang="x-default" href="{SITE}{path if l == "en" else alt_path}">')
-    switch = f'<a class="lang" href="{switch_href or alt_path or T[o]["home"]}" hreflang="{o}" lang="{o}">{t["other"]}</a>'
-    canonical = canonical or path
-    og_dims = ('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-                '<meta property="og:image:alt" content="ErAI Bilge Deneme: Bilge ile geliştirilmiş Türkçe yapay zekâ deneme sohbeti. Resmî TÜBİTAK hizmeti değildir.">'
-                if img.endswith("bilge-og.png") else "")
+    switch = f'<a class="lang" href="{alt_path or T[o]["home"]}" hreflang="{o}" lang="{o}">{t["other"]}</a>'
     return f"""<!doctype html>
 <html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(ttl)}</title><meta name="description" content="{e(description)}">
-<link rel="canonical" href="{SITE}{canonical}">{alt}
+<link rel="canonical" href="{SITE}{path}">{alt}
 <meta property="og:type" content="website"><meta property="og:site_name" content="ErAI Studio"><meta property="og:title" content="{e(ttl)}">
-<meta property="og:description" content="{e(description)}"><meta property="og:url" content="{SITE}{canonical}"><meta property="og:image" content="{SITE}{img}">{og_dims}
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14131a" media="(prefers-color-scheme: dark)">
+<meta property="og:description" content="{e(description)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{SITE}{img}">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#faf8f3">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css"><style>{CSS}</style>{lds}</head>
 <body><header class="top"><a class="logo" href="{t['home']}" lang="en">ErAI Studio</a>
-<nav><a href="{t['list']}#games">{t['games']}</a><a href="{t['press']}">{t['press_n']}</a><a href="{t['list']}#contact">{t['contact']}</a>{switch}</nav></header>
+<nav><a href="{t['home']}#games">{t['games']}</a><a href="{t['press']}">{t['press_n']}</a><a href="{t['home']}#contact">{t['contact']}</a>{switch}</nav></header>
 <main>{body}</main>
 <footer class="foot"><div><strong>ErAI Studio</strong> · {t['foot']}</div>
 <div class="soc">{' '.join(f'<a href="{u}" rel="me noopener">{n}</a>' for n, u in SOCIAL)}</div>
@@ -169,15 +157,15 @@ for l in ("en", "tr"):
 <section id="games">{rows}</section>
 <section id="contact" class="contact"><h2>{t['contact_h']}</h2><p>{t['contact_p']}</p><p><a class="mail" href="mailto:{EMAIL}">{EMAIL}</a></p>
 <p class="soc">{t['follow']}: {' · '.join(f'<a href="{u}" rel="me noopener">{n}</a>' for n, u in SOCIAL)}</p></section>"""
-    write(t["list"], page(l, t["list"], T[o]["list"], "ErAI Studio" + (" · Mobile games" if l == "en" else " · Mobil oyunlar"),
+    write(t["home"], page(l, t["home"], T[o]["home"], "ErAI Studio" + (" · Mobile games" if l == "en" else " · Mobil oyunlar"),
                           t["intro"], body, [org_ld]))
-    urls.append((t["list"], T[o]["list"]))
+    urls.append((t["home"], T[o]["home"]))
     # oyun sayfaları
     for g in GAMES:
         gp, ap = t["game"].format(g["slug"]), T[o]["game"].format(g["slug"])
         shots = "".join(f'<img src="/img/{g["slug"]}/shot-{l}-{i}.webp" alt="{e(title(g, l))} – {t["shots"].lower()} {i}" loading="lazy">'
                         for i in range(1, 5) if (R / f"img/{g['slug']}/shot-{l}-{i}.webp").exists())
-        body = f"""<article class="game"><p class="crumb"><a href="{t['list']}#games">← {t['back']}</a></p>
+        body = f"""<article class="game"><p class="crumb"><a href="{t['home']}#games">← {t['back']}</a></p>
 <header class="ghead"><img class="icon" src="/img/{g['slug']}/icon.webp" width="96" height="96" alt="">
 <div><div class="kicker">{e(g['genre'][l])}</div><h1>{e(title(g, l))}</h1>
 <p><a class="play" href="{play_url(g, l)}">{t['play']}</a></p></div></header>
@@ -203,44 +191,17 @@ for l in ("en", "tr"):
     write(t["press"], page(l, t["press"], T[o]["press"], f"{t['press_h']} · ErAI Studio", t["press_p"], body))
     urls.append((t["press"], T[o]["press"]))
 
-# ErAI Bilge Deneme: BILGE_HOME açıkken / ve /tr/ (Türkçe arayüz; / kanonik olarak /tr/'yi gösterir)
-urls_extra = []
-if BILGE_HOME:
-    t = T["tr"]
-    chat = (R / "tools/bilge_chat.html").read_text(encoding="utf-8")
-    strip = "".join(f'<a class="bzg" href="{t["game"].format(g["slug"])}"><img src="/img/{g["slug"]}/icon.webp" width="56" height="56" alt="" loading="lazy">'
-                    f'<span>{e(title(g, "tr"))}<small>{e(g["genre"]["tr"])}</small></span></a>' for g in GAMES)
-    body = (chat +
-            f"""<style>.bzgs{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 0}}
-.bzg{{display:flex;gap:10px;align-items:center;text-decoration:none;font:600 .86rem/1.3 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}}
-.bzg small{{display:block;font-weight:400;font-size:.76rem;color:var(--muted);margin-top:2px}}.bzg img{{width:44px;height:44px;border-radius:10px;flex:none}}.bzo{{max-width:780px;margin:0 auto;padding:10px 0 50px;border-top:1px solid var(--line)}}
-.bzo h2{{font-size:1.5rem;font-weight:600;margin:16px 0 6px}}.bzo p{{color:var(--muted);margin:0 0 6px}}
-.bzg:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}.bzg:hover{{border-color:var(--accent)}}
-@media (max-width:760px){{.bzgs{{grid-template-columns:1fr 1fr}}.bzgs .bzg:last-child:nth-child(odd){{grid-column:1/-1}}}}</style>
-<section class="bzo" id="oyunlar"><div class="kicker" lang="en">ErAI Studio · İstanbul</div><h2>{t['ours']}</h2><p>{t['intro']}</p><div class="bzgs">{strip}</div>
-<p class="links" style="margin-top:14px"><a href="{t['list']}">{t['ours']} →</a> <a href="{t['list']}#contact">{t['contact']}</a></p></section>""")
-    ttl = "ErAI Bilge Deneme · Türkçe yapay zekâ sohbeti"
-    dsc = "Bilge ile geliştirilmiş Türkçe yapay zekâ deneme sohbeti. Resmî TÜBİTAK hizmeti değildir; ErAI Studio'nun deneme sayfasıdır."
-    for hp in ("/tr/", "/"):
-        write(hp, page("tr", hp, None, ttl, dsc, body, [org_ld], img="/img/brand/bilge-og.png", canonical="/tr/", switch_href=T["en"]["list"]))
-    urls_extra.append("/tr/")
-
 # stüdyo geneli gizlilik sayfası (yalnız EN): Google OAuth "Publish app" için ana sayfayla aynı alan adında olmalı
 pv = "".join(f'<li><a href="{g["privacy"]}">{e(g["name"])}</a></li>' for g in GAMES)
-bilge_pv = ("""<h2>ErAI Bilge Deneme (AI chat trial)</h2><p>The chat on the home page sends each message you type, together with the
-last few turns of the conversation, to an AI model (TÜBİTAK BİLGEM's open-weight Bilge-9B-base) run by ErAI Studio on Google Colab, through
-Cloudflare. Messages and answers are not stored or logged by ErAI Studio; your IP address is held only in memory for a few minutes to limit
-request rates. Do not enter personal information. The trial is not an official TÜBİTAK service and is not always available.</p>"""
-            if BILGE_HOME else "")
 body = f"""<section class="intro"><div class="kicker" lang="en">ErAI Studio</div><h1>Privacy</h1>
 <p class="lede">This page covers the ErAI Studio website and the studio's own tools. Each game has its own privacy policy.</p></section>
 <section class="press"><h2>Game privacy policies</h2><ul>{pv}</ul>
-<h2>This website</h2><p>{T['en']['analytics']} The website has no accounts or advertising.</p>{bilge_pv}
+<h2>This website</h2><p>{T['en']['analytics']} The website has no accounts, forms or advertising.</p>
 <h2>Studio analytics tool</h2><p>ErAI Studio's internal analytics tool uses Google OAuth to read YouTube statistics of the studio's own channel only (read-only). It does not access, store or share any other user's data.</p>
 <h2>Contact</h2><p>ErAI Studio, Istanbul, Türkiye · <a href="mailto:{EMAIL}">{EMAIL}</a></p></section>"""
 write("/privacy/", page("en", "/privacy/", None, "Privacy · ErAI Studio",
                         "Privacy information for the ErAI Studio website, studio tools and games.", body))
-urls_extra.append("/privacy/")
+urls_extra = ["/privacy/"]
 
 nf = page("en", "/404.html", None, "404 · ErAI Studio", T["en"]["nf_p"],
           f"""<section class="intro"><h1>{T['en']['nf_h']}</h1><p class="lede">{T['en']['nf_p']} <a href="/">ErAI Studio →</a></p>

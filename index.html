@@ -98,6 +98,7 @@ main{max-width:1080px;margin:0 auto;padding:0 16px}
 .bz .acts button:hover{color:var(--ink)}
 @keyframes bzb{50%{opacity:0}}
 .bz .dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -8px 16px -14px rgba(0,0,0,.35)}
+.bz.flow .dock{position:static;box-shadow:none}
 .bz form{display:flex;gap:8px;align-items:flex-end}
 .bz textarea{flex:1;resize:none;font:1rem/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--bz-border);border-radius:22px;padding:11px 16px;max-height:160px;min-height:46px;overflow-y:hidden}
 .bz textarea.tall{overflow-y:auto}
@@ -157,6 +158,11 @@ main{max-width:1080px;margin:0 auto;padding:0 16px}
   var checkSeq = 0;  // yalnız en son durum kontrolünün sonucu uygulanır
   var touch = matchMedia("(pointer: coarse)").matches;
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Uygulama içi tarayıcılar (X, Instagram vb. Android WebView): klavye kapanınca ekran boyu güncellenmiyor, yapışkan
+  // yazma kutusu ekranın ortasında kalıp son cevabın üstüne biniyordu (X içinde görüldü, Chrome'da yok; 11.12.2026).
+  // Bu tarayıcılarda yazma kutusu sohbetin hemen altında akar.
+  var flow = /; wv\)|Twitter|Instagram|FBAN|FBAV/.test(navigator.userAgent);
+  if (flow) root.classList.add("flow");
 
   function cooling(){ return Date.now() < coolUntil; }
   function isEmpty(){ return !!$("bz-empty"); }
@@ -208,7 +214,7 @@ main{max-width:1080px;margin:0 auto;padding:0 16px}
     coolTimer = setInterval(function(){ if (!cooling()) clearInterval(coolTimer); refresh(); }, 1000); refresh();
   }
   // Sohbet yazma çubuğunun hemen üstündeyse akışı izle (sayfa altında oyunlar ve alt bilgi var).
-  function nearBottom(){ return log.getBoundingClientRect().bottom <= dock.getBoundingClientRect().top + 140; }
+  function nearBottom(){ return log.getBoundingClientRect().bottom <= (flow ? innerHeight : dock.getBoundingClientRect().top) + 140; }
   function follow(el){ el.scrollIntoView({block: "end", behavior: calm ? "auto" : "smooth"}); }
   function clearEmpty(){ var e = $("bz-empty"); if (e) e.remove(); }
   function bubble(cls, text){

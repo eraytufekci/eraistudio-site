@@ -1,6 +1,6 @@
 # Play'deki herkese açık mağaza sayfalarından başlık, açıklama ve ekran görüntüsü adreslerini okur (yalnız okuma).
 import json, re, sys, html, urllib.request, pathlib
-APPS = ["gasstationrivals", "idletok", "idledropshippingtycoon", "tekirexpress", "pearltopower"]
+APPS = ["nightturnstile", "gasstationrivals", "idletok", "idledropshippingtycoon", "tekirexpress", "pearltopower"]
 out = {}
 for a in APPS:
     for l in ("en", "tr"):

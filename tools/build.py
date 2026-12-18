@@ -16,6 +16,9 @@ SOCIAL = [
 ]
 
 GAMES = [
+    dict(slug="night-turnstile", key="nightturnstile", name="Night Turnstile", pkg="com.eraistudio.nightturnstile",
+         genre={"en": "Puzzle · Anomaly game", "tr": "Bulmaca · Anomali oyunu"}, schema_genre=["Puzzle", "Horror"],
+         privacy="https://sites.google.com/view/night-turnstile-privacy"),
     dict(slug="gas-station-rivals", key="gasstationrivals", name="Gas Station Rivals: Car Wash", pkg="com.eraistudio.gasstationrivals",
          genre={"en": "Business simulation · Tycoon", "tr": "İşletme simülasyonu · Tycoon"}, schema_genre=["Simulation", "Tycoon"],
          privacy="https://sites.google.com/view/gas-station-rivals-privacy"),

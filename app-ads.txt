@@ -1,7 +1,7 @@
-# app-ads.txt — ErAI Studio (eraytufekci.github.io)
+# app-ads.txt — ErAI Studio (eraistudio.com; eski adres eraytufekci.github.io aynı dosyayı sunar)
 # Idle Tok: Influencer Tycoon (com.eraistudio.idletok) + Idle Dropshipping Tycoon (com.eraistudio.idledropshippingtycoon) — Google Play
-# Güncelleme: 2026-10-24 (Meta Audience Network satırı silindi — iki oyunda da Meta kapatıldı). 2026-10-20 (Liftoff Monetize). 2026-10-19 (Meta Audience Network). 2026-10-06: Kaynaklar: AdMob (uygulama doğrulama ekranı), Unity LevelPlay (ironSource yayıncı 686905 + ironSource Exchange aracı listesi), Unity Ads (Organization settings > App-ads.txt)
-OWNERDOMAIN=eraytufekci.github.io
+# Güncelleme: 2026-12-18 (OWNERDOMAIN eraistudio.com: altı oyunun Play "Web sitesi" alanı artık bu adres). 2026-10-24 (Meta Audience Network satırı silindi — iki oyunda da Meta kapatıldı). 2026-10-20 (Liftoff Monetize). 2026-10-19 (Meta Audience Network). 2026-10-06: Kaynaklar: AdMob (uygulama doğrulama ekranı), Unity LevelPlay (ironSource yayıncı 686905 + ironSource Exchange aracı listesi), Unity Ads (Organization settings > App-ads.txt)
+OWNERDOMAIN=eraistudio.com
 
 # Google AdMob
 google.com, pub-9909316483228251, DIRECT, f08c47fec0942fa0

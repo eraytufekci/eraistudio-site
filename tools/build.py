@@ -36,8 +36,22 @@ GAMES = [
          privacy="https://sites.google.com/view/idledropshippingtycoongizlilik"),
 ]
 
+# Aynı ekibin video kanalları (oyun değil); live=False olan sitede görünmez
+CHANNELS = [
+    dict(slug="systemwerk", name="SystemWerk", live=True,
+         kicker={"en": "Engineering · In German", "tr": "Mühendislik · Almanca"},
+         text={"en": "Documentaries in German about engineering, large infrastructure, logistics and the economy.",
+               "tr": "Mühendislik, büyük altyapılar, lojistik ve ekonomi üzerine Almanca belgeseller."},
+         links=[("YouTube", "https://www.youtube.com/@SystemWerk_DE"), ("Facebook", "https://www.facebook.com/SystemWerkDE")]),
+    dict(slug="offbalance", name="OffBalance", live=True,
+         kicker={"en": "Financial history · In English", "tr": "Finans tarihi · İngilizce"},
+         text={"en": "Documentaries in English about corporate collapses and financial history.",
+               "tr": "Şirket çöküşleri ve finans tarihi üzerine İngilizce belgeseller."},
+         links=[("YouTube", "https://www.youtube.com/@OffBalanceArchive"), ("Facebook", "https://www.facebook.com/OffBalanceArchive")]),
+]
+
 T = {
-    "en": dict(home="/", game="/games/{}/", press="/press/", games="Games", press_n="Press", contact="Contact",
+    "en": dict(home="/", game="/games/{}/", press="/press/", games="Games", videos="Videos", videos_h="Video channels", videos_p="Besides games, we make documentary videos.", press_n="Press", contact="Contact",
                other="TR", kicker='<span lang="en">ErAI Studio</span> · Istanbul',
                h1="Small mobile games, each with a world of its own.",
                intro="ErAI Studio is an independent mobile game studio in Istanbul. Our games are on Google Play for Android.",
@@ -50,7 +64,7 @@ T = {
                studio_h="About ErAI Studio", logos="Studio logo", game_art="Game art", download="Download",
                privacy_n="Privacy",
                analytics="Visits are counted anonymously with Cloudflare Web Analytics; no cookies are used.", nf_h="Page not found", nf_p="The page you are looking for does not exist.", lang="en", hreflang="en"),
-    "tr": dict(home="/tr/", game="/tr/oyunlar/{}/", press="/tr/basin/", games="Oyunlar", press_n="Basın", contact="İletişim",
+    "tr": dict(home="/tr/", game="/tr/oyunlar/{}/", press="/tr/basin/", games="Oyunlar", videos="Videolar", videos_h="Video kanalları", videos_p="Oyunların yanında belgesel videolar da hazırlıyoruz.", press_n="Basın", contact="İletişim",
                other="EN", kicker='<span lang="en">ErAI Studio</span> · İstanbul',
                h1="Her biri kendi dünyasını anlatan küçük mobil oyunlar.",
                intro="ErAI Studio, İstanbul'da bağımsız bir mobil oyun stüdyosu. Oyunlarımız Android için Google Play'de.",
@@ -101,7 +115,7 @@ def page(l, path, alt_path, ttl, description, body, ld=None, img="/img/brand/ico
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
 <link rel="stylesheet" href="/fonts/fonts.css"><style>{CSS}</style>{lds}</head>
 <body><header class="top"><a class="logo" href="{t['home']}" lang="en">ErAI Studio</a>
-<nav><a href="{t['home']}#games">{t['games']}</a><a href="{t['press']}">{t['press_n']}</a><a href="{t['home']}#contact">{t['contact']}</a>{switch}</nav></header>
+<nav><a href="{t['home']}#games">{t['games']}</a><a href="{t['home']}#videos">{t['videos']}</a><a href="{t['press']}">{t['press_n']}</a><a href="{t['home']}#contact">{t['contact']}</a>{switch}</nav></header>
 <main>{body}</main>
 <footer class="foot"><div><strong>ErAI Studio</strong> · {t['foot']}</div>
 <div class="soc">{' '.join(f'<a href="{u}" rel="me noopener">{n}</a>' for n, u in SOCIAL)}</div>
@@ -156,8 +170,12 @@ for l in ("en", "tr"):
         rows += f"""<article class="row"><a class="img" href="{gp}"><img src="{feat(g, l)}" width="1024" height="500" alt="{e(title(g, l))}" loading="lazy"></a>
 <div><div class="kicker">{e(g['genre'][l])}</div><h2><a href="{gp}">{e(title(g, l))}</a></h2><p>{e(lead(g, l))}</p>
 <p class="links"><a href="{gp}">{t['more']} →</a> <a class="play" href="{play_url(g, l, 'home')}">{t['play']}</a></p></div></article>"""
+    chs = "".join(f"""<article class="ch"><a href="{c['links'][0][1]}" rel="noopener"><img src="/img/{c['slug']}/banner.webp" width="1024" height="500" alt="{e(c['name'])}" loading="lazy"></a>
+<div class="kicker">{e(c['kicker'][l])}</div><h3>{e(c['name'])}</h3><p>{e(c['text'][l])}</p>
+<p class="links">{''.join(f'<a href="{u}" rel="noopener">{n} ↗</a>' for n, u in c['links'])}</p></article>""" for c in CHANNELS if c["live"])
     body = f"""<section class="intro"><div class="kicker">{t['kicker']}</div><h1>{t['h1']}</h1><p class="lede">{t['intro']}</p></section>
 <section id="games">{rows}</section>
+<section id="videos" class="videos"><h2>{t['videos_h']}</h2><p class="lede">{t['videos_p']}</p><div class="chs">{chs}</div></section>
 <section id="contact" class="contact"><h2>{t['contact_h']}</h2><p>{t['contact_p']}</p><p><a class="mail" href="mailto:{EMAIL}">{EMAIL}</a></p>
 <p class="soc">{t['follow']}: {' · '.join(f'<a href="{u}" rel="me noopener">{n}</a>' for n, u in SOCIAL)}</p></section>"""
     write(t["home"], page(l, t["home"], T[o]["home"], "ErAI Studio" + (" · Mobile games" if l == "en" else " · Mobil oyunlar"),
